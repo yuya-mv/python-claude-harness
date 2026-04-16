@@ -1,0 +1,68 @@
+# Python 固有ルール
+
+> **このファイルはプロジェクトに合わせてカスタマイズしてください。**
+> 以下の「エラーハンドリング」「Pythonicパターン」はそのまま使えます。
+> 「プロジェクト固有ルール」セクションを編集してください。
+
+## エラーハンドリング
+
+`except Exception` による広範なキャッチ禁止。具体的な例外クラスを使う:
+
+```python
+# NG
+try:
+    ...
+except Exception:
+    pass
+
+# OK
+try:
+    ...
+except (ValueError, KeyError) as e:
+    logger.error(f"処理エラー: {e}")
+```
+
+## Pythonicパターン
+
+### 可変デフォルト引数（禁止）
+
+デフォルト引数にリスト・辞書を使うと、呼び出し間でオブジェクトが共有されバグになる:
+
+```python
+# NG
+def process(items=[]):
+    items.append(1)  # 呼び出しごとに items が蓄積される
+
+# OK
+def process(items=None):
+    items = items or []
+```
+
+### 型比較
+
+```python
+# NG: サブクラスを正しく判定できない
+if type(x) == int:
+    ...
+
+# OK
+if isinstance(x, int):
+    ...
+```
+
+## セキュリティ
+
+- パスワード・秘密情報の平文記述禁止
+- 機密設定ファイルは `.gitignore` に追加する
+
+## プロジェクト固有ルール
+
+<!-- ここにプロジェクト固有の Python ルールを記述してください -->
+<!--                                                              -->
+<!-- 例（openpyxl を使うプロジェクトの場合）:                      -->
+<!--                                                              -->
+<!-- ## openpyxl 操作の安全性                                     -->
+<!--                                                              -->
+<!-- - ws.delete_rows() はインデックスの逆順で処理する             -->
+<!-- - パスワード保護 Excel は msoffcrypto-tool 経由で読み込む     -->
+<!-- - ワークブックは必ずクローズする（wb.close() または with 構文） -->
